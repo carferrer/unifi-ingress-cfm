@@ -25,8 +25,14 @@ async def check_core(client):
             await asyncio.sleep(1)
     async with client.get(CORE + "/api/") as response:
         assert response.status == 401, response.status
-    async with client.get(CORE + "/api/hassio_ingress/InvalidToken/") as response:
-        assert response.status == 403, response.status
+    # Core opens the API during bootstrap, before custom integrations load.
+    # A missing route (404) is never a successful access-control check.
+    for attempt in range(60):
+        async with client.get(CORE + "/api/hassio_ingress/InvalidToken/") as response:
+            if response.status != 404 or attempt == 59:
+                assert response.status == 403, (response.status, await response.text())
+                break
+        await asyncio.sleep(1)
 
 
 async def main():
