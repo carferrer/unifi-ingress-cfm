@@ -1,0 +1,8 @@
+# Isolated Home Assistant Container. No production config or credentials.
+homeassistant:
+  name: Ingress CI
+  time_zone: UTC
+http:
+api:
+websocket_api:
+ingress_ci:

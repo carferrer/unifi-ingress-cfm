@@ -1,0 +1,11 @@
+{
+  "domain": "ingress_ci",
+  "name": "Ingress CI fixture",
+  "version": "1.0.0",
+  "dependencies": [
+    "http"
+  ],
+  "codeowners": [],
+  "documentation": "https://developers.home-assistant.io/docs/apps/presentation/",
+  "requirements": []
+}
