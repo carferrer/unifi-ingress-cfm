@@ -3,13 +3,25 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "rebaseWhen": "behind-base-branch",
   "timezone": "Europe/Madrid",
-  "dependencyDashboard": true,
   "labels": ["dependencies"],
   "commitMessagePrefix": "⬆️",
   "commitMessageTopic": "{{depName}}",
   "automerge": false,
   "enabledManagers": ["npm", "github-actions", "custom.regex"],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Home Assistant Core used by the Ingress integration test",
+      "managerFilePatterns": [
+        "/^tests\\/ha-core\\/run\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)ha_core_version=(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "home-assistant/core",
+      "versioningTemplate": "semver"
+    },
     {
       "customType": "regex",
       "description": "Base image in Dockerfile and both build.yaml architectures",
@@ -22,6 +34,17 @@
     }
   ],
   "packageRules": [
+    {
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "home-assistant/core"
+      ],
+      "allowedVersions": "/^[0-9]{4}\\.(?:[1-9]|1[0-2])\\.(?:0|[1-9][0-9]*)$/",
+      "ignoreUnstable": true,
+      "automerge": false
+    },
     {
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/hassio-addons/base"],
