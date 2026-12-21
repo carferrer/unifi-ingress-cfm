@@ -3,7 +3,6 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "rebaseWhen": "behind-base-branch",
   "timezone": "Europe/Madrid",
-  "dependencyDashboard": true,
   "labels": ["dependencies"],
   "commitMessagePrefix": "⬆️",
   "commitMessageTopic": "{{depName}}",
