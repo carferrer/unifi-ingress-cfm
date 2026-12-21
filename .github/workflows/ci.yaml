@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: node --test scripts/release.test.cjs unifi-ingress-preview/app/cookies.test.cjs unifi-ingress-preview/app/autologin.test.cjs
+      - run: node --test tests/ha-core/renovate.test.cjs scripts/release.test.cjs unifi-ingress-preview/app/cookies.test.cjs unifi-ingress-preview/app/autologin.test.cjs
   build:
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: docker build --pull -t unifi-ci unifi-ingress-preview
       - run: docker run --rm --entrypoint node unifi-ci --test cookies.test.cjs autologin.test.cjs
-      - name: Test Ingress through Home Assistant Core 2026.12
+      - name: Test Ingress through Home Assistant Core
         if: matrix.runner == 'ubuntu-24.04'
         timeout-minutes: 10
         run: bash tests/ha-core/run.sh

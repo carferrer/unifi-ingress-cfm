@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Run only on a disposable CI runner. No ports are published.
 set -euo pipefail
-version=2026.12.3
-image="ghcr.io/home-assistant/home-assistant:$version"
+ha_core_version=2026.12.3
+image="ghcr.io/home-assistant/home-assistant:$ha_core_version"
 fixtures="$PWD/tests/ha-core"
 scratch="$(mktemp -d)"
 cleanup() {
@@ -44,4 +44,4 @@ docker run -d --name ha-core-ci --network ingress-test --ip 172.30.32.5 \
   -v "$fixtures/custom_components:/config/custom_components:ro" \
   -v "$fixtures:/checks:ro" \
   --entrypoint python "$image" -m homeassistant --config /config --skip-pip
-docker exec ha-core-ci python /checks/check.py "$version"
+docker exec ha-core-ci python /checks/check.py "$ha_core_version"
