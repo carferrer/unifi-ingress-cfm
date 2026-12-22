@@ -51,6 +51,9 @@ app_logs="$(docker logs unifi-ci-app 2>&1)"
 grep -Fq 'Autologin - habilitado.' <<< "$app_logs"
 grep -Fq 'Autologin - UniFi aceptó' <<< "$app_logs"
 if grep -Eq 'ci-user|ci-pass|ci-token|ci-csrf|Test_Upper-lower123|ci-fixture-only' <<< "$app_logs"; then
+  # Only synthetic CI data. Redact even these markers before reporting the source.
+  grep -E 'ci-user|ci-pass|ci-token|ci-csrf|Test_Upper-lower123|ci-fixture-only' <<< "$app_logs" \
+    | sed -E 's/ci-user/[USER]/g;s/ci-pass/[PASSWORD]/g;s/ci-token/[COOKIE]/g;s/ci-csrf/[CSRF]/g;s/Test_Upper-lower123/[PATH]/g;s/ci-fixture-only/[SUPERVISOR]/g' >&2
   echo "Unexpected private fixture data in add-on logs" >&2
   exit 1
 fi
