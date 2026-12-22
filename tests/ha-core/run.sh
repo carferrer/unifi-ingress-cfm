@@ -7,7 +7,8 @@ fixtures="$PWD/tests/ha-core"
 scratch="$(mktemp -d)"
 cleanup() {
   if [ "$?" -ne 0 ]; then
-    for container in ha-core-ci unifi-ci-app supervisor; do
+    # Never dump the add-on log when its privacy check fails.
+    for container in ha-core-ci supervisor; do
       docker logs --tail 120 "$container" || true
     done
   fi
@@ -45,3 +46,11 @@ docker run -d --name ha-core-ci --network ingress-test --ip 172.30.32.5 \
   -v "$fixtures:/checks:ro" \
   --entrypoint python "$image" -m homeassistant --config /config --skip-pip
 docker exec ha-core-ci python /checks/check.py "$ha_core_version"
+# Check what Home Assistant would display without echoing any log content.
+app_logs="$(docker logs unifi-ci-app 2>&1)"
+grep -Fq 'Autologin - habilitado.' <<< "$app_logs"
+grep -Fq 'Autologin - UniFi aceptó' <<< "$app_logs"
+if grep -Eq 'ci-user|ci-pass|ci-token|ci-csrf|Test_Upper-lower123|ci-fixture-only' <<< "$app_logs"; then
+  echo "Unexpected private fixture data in add-on logs" >&2
+  exit 1
+fi

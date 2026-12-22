@@ -19,8 +19,10 @@ const login = createAutoLogin({ target, agent, username, password, request: (opt
 agent.createConnection = (options, callback) => {
     const connection = tls.connect({ ...options, rejectUnauthorized: false }, () => {
         const received = connection.getPeerCertificate().fingerprint256?.replaceAll(":", "").toUpperCase();
-        if (received !== pin) { connection.destroy(); callback(new Error("UniFi certificate fingerprint mismatch")); }
-        else callback(null, connection);
+        if (received !== pin) {
+            connection.destroy();
+            callback(Object.assign(new Error("UniFi certificate fingerprint mismatch"), { code: "UNIFI_PIN_MISMATCH" }));
+        } else callback(null, connection);
     });
     connection.once("error", callback);
 };
@@ -104,5 +106,8 @@ server.on("upgrade", (req, socket, head) => {
     });
     upstream.on("response", () => socket.destroy()); upstream.on("error", () => socket.destroy()); upstream.end();
 });
-server.listen(Number(process.env.PORT || 18098), dev ? "127.0.0.1" : "0.0.0.0", () => console.log("UniFi Ingress bridge ready"));
+server.listen(Number(process.env.PORT || 18098), dev ? "127.0.0.1" : "0.0.0.0", () => {
+    const state = username && password ? "habilitado" : "deshabilitado por configuración";
+    console.log("UniFi Ingress bridge ready. [UniFi Ingress] Autologin - " + state + ".");
+});
 
