@@ -28,7 +28,17 @@ Desactiva los service workers de UniFi y retira CSP de las respuestas proxificad
 
 Las asignaciones CSS directas como style.backgroundImage no se adaptan completamente. No se garantiza compatibilidad con todas las funciones de UniFi, aplicaciones distintas de Network, autenticación cloud ni futuras versiones.
 
-Si el inicio automático falla, la consola del navegador muestra `[UniFi Ingress] Inicio automático rechazado: HTTP ...` sin credenciales. Los errores 401 antes de iniciar sesión pueden ser normales. Para investigar acciones que no responden, revisa Consola en el navegador: el prefijo [UniFi Ingress] identifica el diagnóstico de tareas internas. Oculta contraseñas, tokens y cookies antes de compartir registros.
+## Registro del inicio automático
+
+En la pestaña **Registro** del add-on, busca `[UniFi Ingress] Autologin`. El mensaje de arranque indica si está habilitado. Cuando el add-on intenta iniciar sesión, informa del resultado.
+
+- Si UniFi acepta la petición y devuelve una cookie, el registro confirma esa respuesta. El navegador aún debe guardar la cookie y cargar el panel.
+- Si UniFi rechaza la petición o limita los intentos, se muestra el código HTTP. También se distinguen una respuesta sin cookie, un fallo de conexión, una huella diferente y un tiempo de espera agotado.
+- Tras un fallo se indica la pausa de dos minutos. Las solicitudes bloqueadas durante la pausa no generan mensajes.
+
+Los resultados consecutivos iguales se registran como máximo una vez cada cinco minutos. Los cambios de resultado se muestran de inmediato. El filtro se guarda en memoria y se reinicia con el add-on. No hay escrituras periódicas ni archivos adicionales. Los mensajes de inicio automático omiten usuarios, contraseñas, cookies, tokens, direcciones y rutas de Ingress.
+
+Si el navegador no envía la solicitud al add-on, no habrá un resultado nuevo. Si el inicio automático falla, la consola del navegador muestra `[UniFi Ingress] Inicio automático rechazado: HTTP ...` sin credenciales. Los errores 401 antes de iniciar sesión pueden ser normales. Para investigar acciones que no responden, revisa Consola en el navegador: el prefijo [UniFi Ingress] identifica el diagnóstico de tareas internas. Oculta contraseñas, tokens y cookies antes de compartir registros.
 
 ## Actualización y retirada
 

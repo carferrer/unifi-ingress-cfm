@@ -13,6 +13,9 @@ ADDON = "http://172.30.32.3:8099"
 
 
 async def supervisor(request):
+    # Bashio prints the ping result during startup. Real Supervisor returns empty data.
+    if request.path == "/supervisor/ping":
+        return web.json_response({"result": "ok", "data": {}})
     info = {
         "name": "UniFi CI", "description": "Fixture", "version": "0.1.0",
         "version_latest": "0.1.0", "update_available": False, "timezone": "UTC",
