@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.0
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.1
 FROM ${BUILD_FROM}
 WORKDIR /opt/unifi-ingress
 RUN apk add --no-cache nodejs npm
